@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
+  <title>APPLIX | NFC Studio Pro</title>
+
+  <!-- Tailwind + Lucide -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','sans-serif'], display: ['Google Sans','Inter','sans-serif'] },
+          colors: {
+            brand: {
+              bg:'#05060A',
+              card:'rgba(255,255,255,0.06)',
+              border:'rgba(255,255,255,0.10)',
+              border2:'rgba(255,255,255,0.14)',
+              textMuted:'rgba(255,255,255,0.72)',
+              textMuted2:'rgba(255,255,255,0.55)'
+            }
+          },
+          boxShadow: {
+            gem: '0 22px 90px rgba(0,0,0,0.65)',
+            glow: '0 0 0 1px rgba(255,255,255,0.12), 0 20px 70px rgba(0,0,0,0.55)'
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 800px at 30% 10%, rgba(120, 160, 255, 0.22), transparent 60%),
+        radial-gradient(900px 700px at 75% 25%, rgba(165, 120, 255, 0.20), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(60, 220, 255, 0.12), transparent 60%),
+        #05060A;
+      color:#fff;
+      -webkit-tap-highlight-color: transparent;
+      overflow:hidden;
+      font-feature-settings: "ss01" 1, "ss02" 1;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .pb-safe { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+
+    /* Gemini-like glass */
+    .glass {
+      background: rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.10);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 18px 70px rgba(0,0,0,0.50);
+    }
+    .soft-border { border:1px solid rgba(255,255,255,0.12); }
+
+    /* Ambient stars */
+    .stars{
+      position:fixed; inset:0; pointer-events:none;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.25) 0, transparent 60%),
+        radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.20) 0, transparent 60%),
+        radial-gradient(1px 1px at 80% 30%, rgba(255,255,255,0.18) 0, transparent 60%),
+        radial-gradient(1px 1px at 65% 55%, rgba(255,255,255,0.16) 0, transparent 60%),
+        radial-gradient(1px 1px at 25% 85%, rgba(255,255,255,0.14) 0, transparent 60%);
+      opacity: .55;
+      mix-blend-mode: screen;
+    }
+
+    /* Card materials */
+    .texture-metal-black { background: linear-gradient(145deg, #161616, #000000); }
+    .texture-metal-gold  { background: linear-gradient(135deg, #FCD34D, #92400e); }
+    .texture-metal-silver{ background: linear-gradient(145deg, #e5e7eb, #64748b); }
+    .texture-bamboo      { background: linear-gradient(145deg, #D4A373, #b08968); }
+    .texture-pvc         { background: linear-gradient(145deg, #0b1220, #05060a); }
+
+    /* Subtle overlays */
+    .grain{
+      position:absolute; inset:-30%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.23'/%3E%3C/svg%3E");
+      transform: rotate(8deg);
+      opacity:.20;
+      pointer-events:none;
+      mix-blend-mode: overlay;
+    }
+
+    .shine-overlay{
+      position:absolute; inset:0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      animation: shine 4.5s infinite linear;
+      pointer-events:none;
+    }
+    @keyframes shine {
+      0% { transform: translateX(-160%) skewX(-20deg) }
+      100% { transform: translateX(210%) skewX(-20deg) }
+    }
+
+    .badge{
+      font-size: 10px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.78);
+      white-space: nowrap;
+    }
+    .kbd{
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.78);
+    }
+
+    .swatch { width: 32px; height: 32px; border-radius:999px; cursor:pointer; border:2px solid transparent; transition:.18s; }
+    .swatch.active{ border-color:#fff; transform: scale(1.08); }
+    .swatch-black { background: linear-gradient(135deg, #333 50%, #000 50%); }
+    .swatch-gold { background: linear-gradient(135deg, #FCD34D 50%, #92400e 50%); }
+    .swatch-silver { background: linear-gradient(135deg, #E2E8F0 50%, #64748B 50%); }
+    .swatch-bamboo { background:#D4A373; }
+    .swatch-pvc { background: linear-gradient(135deg, #1d2b5a 50%, #070a12 50%); }
+
+    .btn{ border-radius: 14px; padding: 12px 14px; font-weight: 800; transition: .15s; }
+    .btn:active{ transform: translateY(1px); }
+    .btn-primary{ background:#fff; color:#000; }
+    .btn-primary:hover{ background:#eaeaea; }
+    .btn-ghost{ background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); }
+    .btn-ghost:hover{ background: rgba(255,255,255,0.10); }
+
+    /* Mobile device frame */
+    .phone-frame{ border-radius: 52px; border: 10px solid #2b2b2b; background: #fff; overflow:hidden; box-shadow: 0 26px 90px rgba(0,0,0,0.55); }
+
+    /* ===== 3D Flip Card ===== */
+    .flip-wrap{ perspective: 1200px; }
+    .flip-card{ position: relative; width: 380px; height: 235px; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.2,.9,.2,1); }
+    .flip-card.is-back{ transform: rotateY(180deg); }
+    .flip-face{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+    .flip-face.back{ transform: rotateY(180deg); }
+    @media (max-width: 1024px){ .flip-card{ width: 340px; height: 210px; } }
+
+    /* Drawing Canvas */
+    .drawing-layer { position: absolute; inset: 0; z-index: 20; touch-action: none; cursor: crosshair; }
+    .drawing-img { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+  </style>
+</head>
+
+<body class="flex flex-col h-screen">
+  <div class="stars"></div>
+
+  <!-- HEADER -->
+  <nav class="glass h-16 flex items-center px-4 justify-between fixed top-0 w-full z-50">
+    <div class="flex items-center gap-3 font-display font-black text-lg tracking-tight">
+      <button class="w-9 h-9 rounded-xl flex items-center justify-center soft-border"
+              style="background: radial-gradient(120% 120% at 20% 20%, rgba(160,190,255,0.35), rgba(255,255,255,0.06));"
+              onclick="goToStep('product')" title="Accueil">
+        <i data-lucide="sparkles" class="w-5 h-5 text-white/90"></i>
+      </button>
+      APPLIX <span class="kbd hidden sm:inline">NFC Studio Pro</span>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-4 text-sm font-bold text-white/70">
+      <button class="hidden md:inline hover:text-white" onclick="goToStep('product')">Produits</button>
+      <button class="hidden md:inline hover:text-white" onclick="goToStep('cardTemplates')">Templates Cartes</button>
+      <button class="hidden md:inline hover:text-white" onclick="goToStep('pageTemplates')">Templates Pages</button>
+
+      <button class="hidden sm:flex items-center gap-2 btn btn-ghost py-2 px-3" onclick="goToStep('cart')">
+        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+        <span>Panier</span>
+        <span id="cart-count" class="badge">0</span>
+      </button>
+
+      <button class="sm:hidden flex items-center gap-2 btn btn-ghost py-2 px-3" onclick="goToStep('cart')">
+        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+        <span id="cart-count-2" class="badge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="flex-1 mt-16 overflow-y-auto pb-safe"></main>
+
+<script>
+/* =========================
+   1) STATE
+========================= */
+const state = {
+  step: 'product',
+  cart: [],
+  
+  // Builder UI State
+  isDrawingMode: false,
+
+  config: {
+    material: 'pvc',
+    layout: 'minimal',
+    name: 'VOTRE NOM',
+    title: 'POSTE / TITRE',
+    company: 'APPLIX',
+    website: 'applix.io',
+    showQR: true,
+    qrUrl: 'https://applix.io/u/votre-nom',
+    logoText: 'A',
+    
+    // Custom Drawing / Signature
+    drawing: null, // Base64 png
+    drawingColor: '#ffffff',
+
+    // Verso
+    activeSide: 'front',
+    backLayout: 'back-minimal',
+    backText1: 'Tap / Scan pour ouvrir',
+    backText2: 'applix.io',
+    backShowQR: true,
+    backQRText: 'applix.io/u/votre-nom'
+  },
+
+  profile: {
+    template: 'business',
+    name: 'Sami Ben',
+    bio: 'Founder @ APPLIX',
+    avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&auto=format&fit=crop&q=60',
+    phone: '+213000000000',
+    email: 'hello@applix.io',
+    website: 'https://applix.io',
+    whatsapp: 'https://wa.me/213000000000',
+    instagram: 'https://instagram.com/app_lix',
+    linkedin: 'https://linkedin.com',
+    address: 'Alger, DZ',
+    ctaPrimary: 'Enregistrer Contact',
+    ctaSecondary: 'Prendre RDV',
+    links: [
+      { label:'Site Web', icon:'globe', url:'https://applix.io' },
+      { label:'Instagram', icon:'instagram', url:'https://instagram.com/app_lix' },
+      { label:'WhatsApp', icon:'message-circle', url:'https://wa.me/213000000000' },
+    ]
+  },
+
+  checkout: {
+    currency: 'DZD',
+    customer: { fullName:'', phone:'', email:'' },
+    shipping: { country:'Algeria', city:'Alger', address1:'', address2:'', zip:'', method:'standard' },
+    payment: { method:'card', promo:'' }
+  },
+
+  lastOrder: null
+};
+
+/* =========================
+   2) PRICES (DA)
+========================= */
+const PRICES = {
+  pvc: 2800,
+  metal: 7900,
+  bamboo: 4200,
+  profileProMonthly: 490,
+  profileProYearly: 4900
+};
+
+const SHIPPING = {
+  standard: { label:'Standard (3–7 jours)', price:600 },
+  express:  { label:'Express (1–3 jours)', price:1200 },
+  pickup:   { label:'Retrait / Pickup', price:0 }
+};
+
+/* =========================
+   3) DEFAULTS + PRESETS
+========================= */
+const PRODUCT_DEFAULTS = {
+  pvc:    { material:'pvc',   layout:'minimal',   config:{ logoText:'A', showQR:true } },
+  metal:  { material:'black', layout:'monogram',  config:{ logoText:'A', showQR:false } },
+  bamboo: { material:'bamboo',layout:'corner',    config:{ logoText:'A', showQR:true } }
+};
+
+const CARD_PRESETS = [
+  { id:'pvc-minimal', name:'PVC • Minimal Clean', material:'pvc', layout:'minimal', config:{showQR:true} },
+  { id:'pvc-bold', name:'PVC • Bold Title', material:'pvc', layout:'bold', config:{showQR:false} },
+  { id:'pvc-center', name:'PVC • Center Modern', material:'pvc', layout:'center', config:{showQR:true} },
+  { id:'black-monogram', name:'Metal Black • Monogram Lux', material:'black', layout:'monogram', config:{showQR:false} },
+  { id:'black-minimal', name:'Metal Black • Minimal Pro', material:'black', layout:'minimal', config:{showQR:false} },
+  { id:'gold-signature', name:'Gold • Signature', material:'gold', layout:'signature', config:{showQR:true} },
+  { id:'silver-center', name:'Silver • Center Tech', material:'silver', layout:'center', config:{showQR:true} },
+  { id:'bamboo-eco', name:'Bamboo • Eco Corner', material:'bamboo', layout:'corner', config:{showQR:true} },
+];
+
+const PAGE_PRESETS = [
+  { id:'biz-ceo', name:'Business • CEO', template:'business', profile:{ name:'Sami Ben', bio:'Founder • APPLIX' } },
+  { id:'creator-links', name:'Creator • Link-in-bio', template:'creator', profile:{ name:'APPLIX', bio:'Tous mes liens ✨' } },
+  { id:'realestate-agent', name:'Real Estate • Agent', template:'realestate', profile:{ name:'Sami • Real Estate', bio:'Off-plan & Ready' } },
+  { id:'clinic-med', name:'Clinic • Medical', template:'clinic', profile:{ name:'MedPol Clinic', bio:'Consultation • PRP' } },
+  { id:'portfolio', name:'Portfolio • Minimal', template:'portfolio', profile:{ name:'Sami Ben', bio:'Portfolio • Work' } },
+  { id:'vip', name:'VIP • Black Gold', template:'vip', profile:{ name:'APPLIX VIP', bio:'Accès VIP' } },
+];
+
+/* =========================
+   4) UTILITIES
+========================= */
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+function formatMoney(amount){
+  const n = Math.round(Number(amount || 0));
+  return new Intl.NumberFormat('fr-FR').format(n) + " DA";
+}
+function toast(msg){ alert(msg); }
+
+function materialTexture(mat){
+  if(mat === 'gold') return 'texture-metal-gold';
+  if(mat === 'silver') return 'texture-metal-silver';
+  if(mat === 'bamboo') return 'texture-bamboo';
+  if(mat === 'pvc') return 'texture-pvc';
+  return 'texture-metal-black';
+}
+
+function priceForMaterial(mat){
+  if(mat === 'bamboo') return PRICES.bamboo;
+  if(mat === 'pvc') return PRICES.pvc;
+  return PRICES.metal;
+}
+function labelForMaterial(mat){
+  if(mat === 'pvc') return 'PVC Premium';
+  if(mat === 'bamboo') return 'Bamboo Naturel';
+  if(mat === 'gold') return 'Or Edition';
+  if(mat === 'silver') return 'Silver Edition';
+  return 'Metal Noir';
+}
+
+function goToStep(step){ state.step = step; render(); }
+function setMaterial(mat){ state.config.material = mat; render(); }
+function setLayout(layout){ state.config.layout = layout; render(); }
+function setProfileTemplate(t){ state.profile.template = t; render(); }
+function updateConfig(key,value){ state.config[key] = value; render(); }
+function updateProfile(key,value){ state.profile[key] = value; render(); }
+
+function toggleDrawingMode(){ state.isDrawingMode = !state.isDrawingMode; render(); }
+function clearDrawing(){ state.config.drawing = null; render(); }
+
+function updateCheckout(path, value){
+  const parts = path.split('.');
+  let ref = state.checkout;
+  for(let i=0;i<parts.length-1;i++) ref = ref[parts[i]];
+  ref[parts[parts.length-1]] = value;
+  render();
+}
+
+function cartCount(){ return state.cart.reduce((acc,it)=> acc + (it.qty||1), 0); }
+
+function addToCart(item){
+  const key = (item.type||'') + '|' + (item.name||'');
+  const existing = state.cart.find(x => ((x.type||'') + '|' + (x.name||'')) === key);
+  if(existing) existing.qty += (item.qty||1);
+  else state.cart.push({ ...item, qty:(item.qty||1) });
+  render();
+  toast("Ajouté au panier ✅");
+}
+
+function removeFromCart(index){ state.cart.splice(index,1); render(); }
+function cartSubtotal(){ return state.cart.reduce((sum,it)=> sum + it.price*(it.qty||1), 0); }
+function shippingCost(){ return SHIPPING[state.checkout.shipping.method]?.price ?? 0; }
+function requiresShipping(){ return state.cart.some(it => it.meta?.physical === true); }
+function totalCost(){ return cartSubtotal() + (requiresShipping() ? shippingCost() : 0); }
+
+/* =========================
+   5) APPLY PRESETS
+========================= */
+function applyCardPreset(presetId){
+  const p = CARD_PRESETS.find(x => x.id === presetId);
+  if(!p) return;
+  state.config.material = p.material;
+  state.config.layout = p.layout;
+  Object.assign(state.config, p.config || {});
+  state.config.activeSide = 'front';
+  state.step = 'builder';
+  render();
+}
+
+function applyProductDefault(productSku){
+  const d = PRODUCT_DEFAULTS[productSku];
+  if(!d) return;
+  state.config.material = d.material;
+  state.config.layout = d.layout;
+  Object.assign(state.config, d.config || {});
+  state.config.activeSide = 'front';
+  state.step = 'builder';
+  render();
+}
+
+function applyPagePreset(presetId){
+  const p = PAGE_PRESETS.find(x => x.id === presetId);
+  if(!p) return;
+  state.profile.template = p.template;
+  Object.assign(state.profile, p.profile || {});
+  state.step = 'profile';
+  render();
+}
+
+/* =========================
+   6) CARD RENDER (Front + Back)
+========================= */
+function renderCardFront(isBuilder = false){
+  const c = state.config;
+  const drawingImg = c.drawing ? `<img src="${c.drawing}" class="drawing-img" alt="Custom Design" />` : '';
+
+  const editClass = isBuilder ? "cursor-text hover:bg-white/10 rounded px-1 transition-colors border border-transparent hover:border-white/20" : "";
+
+  const name = `<span class="${editClass}" ${isBuilder?'onclick="focusField(\\'name\\')"':''}>${escapeHtml(c.name)}</span>`;
+  const title = `<span class="${editClass}" ${isBuilder?'onclick="focusField(\\'title\\')"':''}>${escapeHtml(c.title)}</span>`;
+  const company = `<span class="${editClass}" ${isBuilder?'onclick="focusField(\\'company\\')"':''}>${escapeHtml(c.company)}</span>`;
+  const website = `<span class="${editClass}" ${isBuilder?'onclick="focusField(\\'website\\')"':''}>${escapeHtml(c.website)}</span>`;
+
+  const nfcIcon = `<i data-lucide="wifi" class="w-5 h-5 rotate-90 text-white/70"></i>`;
+  const qr = c.showQR ? `
+    <div class="mt-3 flex items-center gap-2 text-[10px] text-white/70">
+      <i data-lucide="qr-code" class="w-4 h-4"></i>
+      <span class="truncate">${escapeHtml(c.qrUrl)}</span>
+    </div>` : '';
+
+  const logo = `
+    <div class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-black">
+      ${escapeHtml(c.logoText || 'A')}
+    </div>`;
+
+  const layout = c.layout;
+  let html = '';
+
+  if(layout === 'minimal'){
+    html = `
+      <div class="flex items-start justify-between">
+        ${logo}
+        ${nfcIcon}
+      </div>
+      <div class="mt-10 relative z-10">
+        <div class="text-lg font-black leading-tight">${name}</div>
+        <div class="text-xs text-white/70 font-semibold">${title}</div>
+        <div class="mt-2 text-[10px] text-white/60">${company} • ${website}</div>
+        ${qr}
+      </div>`;
+  }
+  else if(layout === 'center'){
+    html = `
+      <div class="h-full flex flex-col items-center justify-between text-center relative z-10">
+        <div class="w-full flex items-center justify-between">
+          ${nfcIcon}
+          <span class="badge">TAP</span>
+        </div>
+        <div class="flex flex-col items-center gap-3">
+          ${logo}
+          <div>
+            <div class="text-xl font-black">${name}</div>
+            <div class="text-xs text-white/70 font-semibold">${title}</div>
+          </div>
+          <div class="text-[10px] text-white/60">${company}</div>
+          ${qr}
+        </div>
+        <div class="w-full flex items-center justify-between text-[10px] text-white/70">
+          <span>${website}</span><span class="badge">NFC</span>
+        </div>
+      </div>`;
+  }
+  else if(layout === 'bold'){
+    html = `
+      <div class="flex items-center justify-between">
+        <span class="badge">APPLIX</span>
+        ${nfcIcon}
+      </div>
+      <div class="mt-8 relative z-10">
+        <div class="text-3xl font-black tracking-tight">${name}</div>
+        <div class="text-sm text-white/70 font-semibold">${title}</div>
+        <div class="mt-4 border-t border-white/15 pt-3 text-[10px] text-white/60 flex items-center justify-between">
+          <span>${company}</span><span>${website}</span>
+        </div>
+        ${qr}
+      </div>`;
+  }
+  else if(layout === 'corner'){
+    html = `
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-3">
+          ${logo}
+          <div>
+            <div class="text-lg font-black">${name}</div>
+            <div class="text-xs text-white/70 font-semibold">${title}</div>
+          </div>
+        </div>
+        ${nfcIcon}
+      </div>
+      <div class="mt-10 flex items-end justify-between relative z-10">
+        <div class="text-[10px] text-white/60">
+          <div>${company}</div><div>${website}</div>
+        </div>
+        <span class="badge">Tap</span>
+      </div>
+      ${qr}`;
+  }
+  else if(layout === 'qr-focus'){
+    html = `
+      <div class="flex items-start justify-between">
+        <span class="badge">SCAN / TAP</span>
+        ${nfcIcon}
+      </div>
+      <div class="mt-8 flex items-center justify-between gap-4 relative z-10">
+        <div>
+          <div class="text-xl font-black">${name}</div>
+          <div class="text-xs text-white/70 font-semibold">${title}</div>
+          <div class="mt-2 text-[10px] text-white/60">${company}</div>
+          <div class="text-[10px] text-white/60">${website}</div>
+        </div>
+        <div class="w-24 h-24 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center">
+          <i data-lucide="qr-code" class="w-10 h-10 text-white/80"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-[10px] text-white/60 truncate">${escapeHtml(c.qrUrl)}</div>`;
+  }
+  else if(layout === 'signature'){
+    const first = (c.name || 'Nom').split(' ')[0] || 'Nom';
+    html = `
+      <div class="flex items-start justify-between">
+        <span class="badge">SIGNATURE</span>
+        ${nfcIcon}
+      </div>
+      <div class="mt-8 relative z-10">
+        <div class="text-[12px] text-white/70 font-semibold">${escapeHtml(c.title)}</div>
+        <div class="text-2xl font-black">${name}</div>
+        <div class="mt-6 text-[26px] font-display tracking-tight italic text-white/85">${escapeHtml(first)}</div>
+        <div class="mt-4 border-t border-white/15 pt-3 flex items-center justify-between text-[10px] text-white/60">
+          <span>${company}</span><span>${website}</span>
+        </div>
+        ${qr}
+      </div>`;
+  }
+  else if(layout === 'monogram'){
+    const initials = (c.name || 'A').split(' ').filter(Boolean).slice(0,2).map(s=>s[0].toUpperCase()).join('');
+    html = `
+      <div class="flex items-start justify-between">
+        <i data-lucide="sparkles" class="w-5 h-5 text-white/70"></i>
+        <span class="badge">MONOGRAM</span>
+      </div>
+      <div class="mt-6 h-[140px] rounded-2xl border border-white/15 bg-black/30 flex items-center justify-center">
+        <div class="text-6xl font-black tracking-tight text-white/90">${escapeHtml(initials || 'A')}</div>
+      </div>
+      <div class="mt-4 relative z-10">
+        <div class="text-lg font-black">${name}</div>
+        <div class="text-xs text-white/70 font-semibold">${title}</div>
+        <div class="mt-2 text-[10px] text-white/60">${website}</div>
+        ${qr}
+      </div>`;
+  }
+  else {
+    html = `<div class="text-sm text-white/70">Template inconnu: ${escapeHtml(layout)}</div>`;
+  }
+
+  html += drawingImg;
+  return html;
+}
+
+function renderCardBack(){
+  const c = state.config;
+  const top = `
+    <div class="flex items-center justify-between">
+      <span class="badge">VERSO</span>
+      <i data-lucide="sparkles" class="w-5 h-5 text-white/70"></i>
+    </div>`;
+
+  const qr = c.backShowQR ? `
+    <div class="mt-5 w-28 h-28 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center">
+      <i data-lucide="qr-code" class="w-10 h-10 text-white/80"></i>
+    </div>
+    <div class="mt-2 text-[10px] text-white/60 truncate">${escapeHtml(c.backQRText)}</div>` : '';
+
+  if(c.backLayout === 'back-minimal'){
+    return `
+      ${top}
+      <div class="mt-10">
+        <div class="text-sm font-black">${escapeHtml(c.backText1)}</div>
+        <div class="text-xs text-white/70 font-semibold mt-1">${escapeHtml(c.backText2)}</div>
+        ${qr}
+      </div>
+      <div class="mt-6 text-[10px] text-white/50">© APPLIX • NFC</div>
+    `;
+  }
+  return `
+    ${top}
+    <div class="mt-8 flex flex-col items-center text-center">
+      ${qr || `<div class="mt-8 text-sm text-white/70">QR désactivé</div>`}
+      <div class="mt-4 text-xs text-white/70 font-semibold">${escapeHtml(c.backText1)}</div>
+      <div class="text-[10px] text-white/60">${escapeHtml(c.backText2)}</div>
+      <div class="mt-6 text-[10px] text-white/50">Tap • Scan • Share</div>
+    </div>
+  `;
+}
+
+function renderCardPreviewFromPreset(p){
+  const backup = clone(state.config);
+  state.config.material = p.material;
+  state.config.layout = p.layout;
+  Object.assign(state.config, p.config || {});
+  state.config.activeSide = 'front';
+  const html = renderCardFront();
+  state.config = backup;
+  return html;
+}
+
+function renderCardPreviewFromProductDefault(def){
+  const backup = clone(state.config);
+  state.config.material = def.material;
+  state.config.layout = def.layout;
+  Object.assign(state.config, def.config || {});
+  state.config.activeSide = 'front';
+  const html = renderCardFront();
+  state.config = backup;
+  return html;
+}
+
+/* =========================
+   7) PAGE TEMPLATES
+========================= */
+function isDarkProfile(){ return ['creator','realestate','portfolio','vip'].includes(state.profile.template); }
+function linksBlock(p){
+  const dark = isDarkProfile();
+  if(!p.links || !p.links.length) return '';
+  return `
+    <div class="mt-5 text-left">
+      <div class="text-xs font-black uppercase tracking-wider ${dark?'text-white/60':'text-gray-500'} mb-2">Liens</div>
+      <div class="space-y-3">
+        ${(p.links||[]).map(l => `
+          <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener"
+             class="w-full flex items-center justify-between px-4 py-3 rounded-xl ${dark?'bg-white/5 border border-white/10 text-white':'bg-gray-100 border border-gray-200 text-gray-900'}">
+            <span class="flex items-center gap-2">
+              <i data-lucide="${escapeHtml(l.icon||'link')}" class="w-4 h-4"></i>
+              <span class="font-bold">${escapeHtml(l.label)}</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+          </a>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
+function listingCard(text){
+  return `
+    <div class="p-4 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-between">
+      <div class="font-bold">${escapeHtml(text)}</div>
+      <span class="badge">View</span>
+    </div>`;
+}
+
+const PROFILE_TEMPLATES = {
+  business: (p) => `
+    <div class="min-h-full bg-white text-gray-900">
+      <div class="h-28 bg-slate-950"></div>
+      <div class="-mt-12 px-6 pb-8 text-center">
+        <img src="${escapeHtml(p.avatar)}" class="w-24 h-24 rounded-full border-4 border-white mx-auto shadow-lg mb-3 object-cover" />
+        <h2 class="text-xl font-black">${escapeHtml(p.name)}</h2>
+        <p class="text-sm text-gray-500 font-semibold mb-5">${escapeHtml(p.bio)}</p>
+        <button class="w-full py-3 bg-slate-950 text-white rounded-xl font-black text-sm shadow-lg">
+          ${escapeHtml(p.ctaPrimary || 'Enregistrer Contact')}
+        </button>
+        ${linksBlock(p)}
+      </div>
+    </div>`,
+  creator: (p) => `
+    <div class="min-h-full bg-gradient-to-b from-black to-slate-950 text-white">
+      <div class="px-6 pt-10 pb-8 text-center">
+        <img src="${escapeHtml(p.avatar)}" class="w-24 h-24 rounded-2xl mx-auto shadow-2xl mb-4 object-cover border border-white/10" />
+        <h2 class="text-2xl font-black">${escapeHtml(p.name)}</h2>
+        <p class="text-sm text-white/70 font-semibold mb-6">${escapeHtml(p.bio)}</p>
+        ${linksBlock(p)}
+      </div>
+    </div>`,
+  realestate: (p) => `
+    <div class="min-h-full bg-slate-950 text-white">
+      <div class="px-6 pt-10 pb-8">
+        <h2 class="text-xl font-black">${escapeHtml(p.name)}</h2>
+        <div class="mt-5 space-y-3">
+          ${listingCard('Hydra • 1BR • From 1.1M')}
+          ${listingCard('Marina • Studio • From 950K')}
+        </div>
+        ${linksBlock(p)}
+      </div>
+    </div>`,
+  clinic: (p) => `
+    <div class="min-h-full bg-white text-gray-900">
+      <div class="px-6 pt-10 pb-10">
+        <h2 class="text-xl font-black">${escapeHtml(p.name)}</h2>
+        ${linksBlock(p)}
+      </div>
+    </div>`,
+  portfolio: (p) => `
+    <div class="min-h-full bg-gradient-to-b from-slate-950 to-black text-white">
+      <div class="px-6 pt-10 pb-8">
+        <h2 class="text-xl font-black">${escapeHtml(p.name)}</h2>
+        <div class="mt-5 space-y-3">
+          ${listingCard('Projet #1 • Landing')}
+          ${listingCard('Projet #2 • E-commerce')}
+        </div>
+        ${linksBlock(p)}
+      </div>
+    </div>`,
+  vip: (p) => `
+    <div class="min-h-full bg-black text-white">
+      <div class="px-6 pt-10 pb-8">
+        <div class="p-4 rounded-3xl border border-yellow-400/20 bg-gradient-to-b from-yellow-500/10 to-transparent">
+          <div class="flex items-center justify-between">
+            <div class="font-black text-lg">VIP</div>
+            <span class="badge" style="border-color: rgba(250,204,21,0.35);">Gold</span>
+          </div>
+          <h2 class="text-xl font-black mt-3">${escapeHtml(p.name)}</h2>
+          ${linksBlock(p)}
+        </div>
+      </div>
+    </div>`
+};
+
+/* =========================
+   8) SCREENS
+========================= */
+function renderProduct(){
+  return `
+    <div class="max-w-6xl mx-auto p-6">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-3xl font-display font-black">APPLIX NFC</h1>
+          <p class="text-white/70 font-semibold">Choisis → Preview design → Personnaliser → Checkout.</p>
+        </div>
+        <div class="hidden md:flex gap-2">
+          <button onclick="goToStep('cardTemplates')" class="btn btn-primary">Templates Cartes</button>
+          <button onclick="goToStep('pageTemplates')" class="btn btn-ghost">Templates Pages</button>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${productCardWithPreview('Carte PVC', 'Propre + rapide', PRICES.pvc, 'pvc', true, PRODUCT_DEFAULTS.pvc)}
+        ${productCardWithPreview('Carte Métal', 'Premium / Lux', PRICES.metal, 'metal', true, PRODUCT_DEFAULTS.metal)}
+        ${productCardWithPreview('Carte Bamboo', 'Eco / élégant', PRICES.bamboo, 'bamboo', true, PRODUCT_DEFAULTS.bamboo)}
+      </div>
+      <div class="mt-8 glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-lg font-black">Abonnements (Profil Pro)</div>
+            <div class="text-sm text-white/70 font-semibold">Stats, mises à jour, CTA avancés, upgrades.</div>
+          </div>
+          <span class="badge">PRO</span>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3 mt-4">
+          <button onclick="addToCart({type:'subscription', name:'Profil Pro Mensuel', price:${PRICES.profileProMonthly}, meta:{physical:false}})"
+                  class="btn btn-ghost">Ajouter Mensuel (${formatMoney(PRICES.profileProMonthly)})</button>
+          <button onclick="addToCart({type:'subscription', name:'Profil Pro Annuel', price:${PRICES.profileProYearly}, meta:{physical:false}})"
+                  class="btn btn-ghost">Ajouter Annuel (${formatMoney(PRICES.profileProYearly)})</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function productCardWithPreview(title, desc, price, sku, physical, def){
+  const previewHtml = renderCardPreviewFromProductDefault(def);
+  return `
+    <div class="glass-card rounded-2xl p-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="text-lg font-black">${escapeHtml(title)}</div>
+          <div class="text-sm text-white/70 font-semibold">${escapeHtml(desc)}</div>
+        </div>
+        <span class="badge">${formatMoney(price)}</span>
+      </div>
+      <div class="mt-4 flex items-center justify-center">
+        <div class="relative w-[320px] max-w-full aspect-[85.6/54] rounded-2xl overflow-hidden border border-white/10 shadow-glow ${materialTexture(def.material)}">
+          <div class="grain"></div>
+          <div class="absolute inset-0 p-5">${previewHtml}</div>
+          <div class="shine-overlay"></div>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button onclick="applyProductDefault('${sku}')" class="btn btn-primary">Personnaliser</button>
+        <button onclick="addToCart({type:'card', name:'${escapeHtml(title)}', price:${price}, meta:{sku:'${sku}', physical:${physical}, config: clone(state.config), profile: clone(state.profile)}})"
+                class="btn btn-ghost">Ajouter</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCardTemplates(){
+  return `
+    <div class="max-w-6xl mx-auto p-6">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-3xl font-display font-black">Templates Cartes</h1>
+          <p class="text-white/70 font-semibold">Choisis un modèle → ensuite tu modifies.</p>
+        </div>
+        <button onclick="goToStep('product')" class="btn btn-ghost">← Retour</button>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${CARD_PRESETS.map(p => `
+          <div class="glass-card rounded-3xl p-5 md:p-6">
+            <div class="rounded-3xl p-6 md:p-8 bg-gradient-to-b from-white/5 to-black/20 border border-white/10">
+              <div class="flex items-center justify-center">
+                <div class="relative w-[320px] max-w-full aspect-[85.6/54] rounded-2xl overflow-hidden border border-white/10 shadow-glow ${materialTexture(p.material)}">
+                  <div class="grain"></div>
+                  <div class="absolute inset-0 p-5">${renderCardPreviewFromPreset(p)}</div>
+                  <div class="shine-overlay"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xl font-black tracking-tight">${escapeHtml(p.name)}</div>
+                <div class="text-sm text-white/60 font-semibold mt-1">${escapeHtml(labelForMaterial(p.material))}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xl font-black text-sky-300">${formatMoney(priceForMaterial(p.material))}</div>
+              </div>
+            </div>
+            <button onclick="applyCardPreset('${p.id}')" class="btn btn-ghost w-full mt-5 py-4 rounded-full">Personnaliser</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderBuilder(){
+  const c = state.config;
+  const canvasStyle = state.isDrawingMode ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none';
+
+  return `
+    <div class="h-full flex flex-col lg:flex-row">
+      <div class="flex-1 flex items-center justify-center p-8 relative">
+        <button onclick="goToStep('cardTemplates')" class="absolute top-6 left-6 flex items-center gap-2 text-white/70 hover:text-white font-black">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Templates
+        </button>
+
+        <div class="absolute top-6 right-6 flex items-center gap-2">
+          <button onclick="updateConfig('activeSide','front')" class="btn ${c.activeSide==='front'?'btn-primary':'btn-ghost'} py-2 px-4">Recto</button>
+          <button onclick="updateConfig('activeSide','back')" class="btn ${c.activeSide==='back'?'btn-primary':'btn-ghost'} py-2 px-4">Verso</button>
+        </div>
+
+        <div class="flip-wrap">
+          <div class="flip-card ${c.activeSide==='back' ? 'is-back' : ''}">
+            <div class="flip-face front">
+              <div class="relative w-full h-full rounded-2xl overflow-hidden border border-white/10 shadow-gem ${materialTexture(c.material)}">
+                <div class="grain"></div>
+                <div class="absolute inset-0 p-5">${renderCardFront(true)}</div>
+                <canvas id="drawing-canvas" width="380" height="235" class="absolute inset-0 z-20 ${canvasStyle}"></canvas>
+                <div class="shine-overlay"></div>
+              </div>
+            </div>
+
+            <div class="flip-face back">
+              <div class="relative w-full h-full rounded-2xl overflow-hidden border border-white/10 shadow-gem ${materialTexture(c.material)}">
+                <div class="grain"></div>
+                <div class="absolute inset-0 p-5">${renderCardBack()}</div>
+                <div class="shine-overlay"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${state.isDrawingMode ? `
+          <div class="absolute bottom-10 left-1/2 -translate-x-1/2 glass px-4 py-2 rounded-full flex gap-3 items-center text-sm">
+            <span class="text-green-400 font-bold animate-pulse">● Mode Dessin Actif</span>
+            <span class="text-white/60">Dessinez sur la carte</span>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="w-full lg:w-[520px] glass border-l border-white/10 p-6 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-black">Builder Carte</h2>
+            <p class="text-sm text-white/70 font-semibold">Pro • modifiable • recto/verso.</p>
+          </div>
+          <span class="badge">${c.activeSide === 'front' ? 'RECTO' : 'VERSO'}</span>
+        </div>
+
+        <div class="mt-6">
+          <div class="text-xs font-black text-white/60 uppercase mb-2">Matière</div>
+          <div class="flex items-center gap-3">
+            <div class="swatch swatch-pvc ${c.material==='pvc'?'active':''}" onclick="setMaterial('pvc')" title="PVC"></div>
+            <div class="swatch swatch-black ${c.material==='black'?'active':''}" onclick="setMaterial('black')" title="Metal Black"></div>
+            <div class="swatch swatch-gold ${c.material==='gold'?'active':''}" onclick="setMaterial('gold')" title="Gold"></div>
+            <div class="swatch swatch-silver ${c.material==='silver'?'active':''}" onclick="setMaterial('silver')" title="Silver"></div>
+            <div class="swatch swatch-bamboo ${c.material==='bamboo'?'active':''}" onclick="setMaterial('bamboo')" title="Bamboo"></div>
+          </div>
+        </div>
+
+        ${c.activeSide === 'front' ? renderBuilderFrontFields() : renderBuilderBackFields()}
+
+        <div class="mt-6 border-t border-white/10 pt-6 space-y-3">
+          <button onclick="addCurrentDesignToCart()" class="btn btn-primary w-full py-4">Ajouter au panier</button>
+          <button onclick="goToStep('pageTemplates')" class="btn btn-ghost w-full py-4">Continuer → Templates Pages</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBuilderFrontFields(){
+  const c = state.config;
+  const isDrawing = state.isDrawingMode;
+
+  return `
+    <div class="mt-6 space-y-4">
+      <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm font-black text-white">Signature / Dessin (Style Papara)</div>
+          <button onclick="toggleDrawingMode()" class="btn ${isDrawing ? 'bg-green-500 text-black border-none' : 'btn-ghost'} py-1 px-3 text-xs">
+            ${isDrawing ? 'Activé' : 'Activer'}
+          </button>
+        </div>
+        <p class="text-xs text-white/50 mb-3">Ajoutez votre signature ou un design unique directement sur la carte.</p>
+        <div class="flex gap-2">
+          <button onclick="clearDrawing()" class="btn btn-ghost py-2 px-3 text-xs flex-1 flex items-center justify-center gap-2">
+            <i data-lucide="trash-2" class="w-3 h-3"></i> Effacer tout
+          </button>
+          <div class="flex gap-1 items-center bg-black/30 rounded-lg px-2 border border-white/10">
+             <div class="w-4 h-4 rounded-full bg-white border border-white/20"></div>
+             <span class="text-xs text-white/50">Laser Blanc</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        ${field('Nom', c.name, 'name')}
+        ${field('Titre', c.title, 'title')}
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        ${field('Entreprise', c.company, 'company')}
+        ${field('Site', c.website, 'website')}
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        ${field('Logo (texte)', c.logoText, 'logoText')}
+        ${field('URL QR', c.qrUrl, 'qrUrl')}
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-black text-white/60 uppercase">Afficher QR</div>
+        <button onclick="updateConfig('showQR', ${!c.showQR})" class="btn btn-ghost py-2 px-4">${c.showQR ? 'ON' : 'OFF'}</button>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs font-black text-white/60 uppercase">Layout (recto)</label>
+        <div class="grid grid-cols-3 gap-2">
+          ${layoutBtn('minimal','Minimal')}
+          ${layoutBtn('center','Center')}
+          ${layoutBtn('bold','Bold')}
+          ${layoutBtn('corner','Corner')}
+          ${layoutBtn('qr-focus','QR Focus')}
+          ${layoutBtn('signature','Signature')}
+          ${layoutBtn('monogram','Monogram')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBuilderBackFields(){
+  const c = state.config;
+  return `
+    <div class="mt-6 space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        ${field('Texte 1', c.backText1, 'backText1')}
+        ${field('Texte 2', c.backText2, 'backText2')}
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        ${field('QR Texte (verso)', c.backQRText, 'backQRText')}
+        <div>
+          <label class="text-xs font-black text-white/60 uppercase">QR Verso</label>
+          <button onclick="updateConfig('backShowQR', ${!c.backShowQR})" class="mt-2 w-full btn btn-ghost py-3">${c.backShowQR ? 'ON' : 'OFF'}</button>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs font-black text-white/60 uppercase">Layout (verso)</label>
+        <div class="grid grid-cols-2 gap-2">
+          ${backLayoutBtn('back-minimal','Minimal')}
+          ${backLayoutBtn('back-qr-center','QR Center')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function field(label, value, key){
+  return `
+    <div>
+      <label class="text-xs font-black text-white/60 uppercase">${escapeHtml(label)}</label>
+      <input type="text" id="input-${key}" value="${escapeHtml(value)}" oninput="updateConfig('${key}', this.value)"
+        class="mt-2 w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white font-semibold focus:border-white outline-none focus:bg-white/5 transition-colors" />
+    </div>`;
+}
+
+function focusField(key) {
+  const el = document.getElementById('input-' + key);
+  if(el) {
+    el.focus();
+    el.classList.add('ring', 'ring-white/50');
+    setTimeout(() => el.classList.remove('ring', 'ring-white/50'), 1000);
+  }
+}
+
+function layoutBtn(key, label){
+  const active = state.config.layout === key;
+  return `<button onclick="setLayout('${key}')" class="p-3 border ${active?'border-white':'border-white/10'} rounded-xl bg-black/40 hover:bg-white/10 text-xs font-black">${label}</button>`;
+}
+function backLayoutBtn(key, label){
+  const active = state.config.backLayout === key;
+  return `<button onclick="updateConfig('backLayout','${key}')" class="p-3 border ${active?'border-white':'border-white/10'} rounded-xl bg-black/40 hover:bg-white/10 text-xs font-black">${label}</button>`;
+}
+
+function addCurrentDesignToCart(){
+  let sku = 'pvc', price = PRICES.pvc;
+  if(['gold','silver','black'].includes(state.config.material)) { sku = 'metal'; price = PRICES.metal; }
+  if(state.config.material === 'bamboo') { sku = 'bamboo'; price = PRICES.bamboo; }
+
+  addToCart({
+    type: 'card',
+    name: `Carte (${sku.toUpperCase()}) • ${state.config.layout}`,
+    price,
+    meta: { sku, physical:true, config: clone(state.config), profile: clone(state.profile) }
+  });
+}
+
+function renderPageTemplates(){
+  return `
+    <div class="max-w-6xl mx-auto p-6">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div><h1 class="text-3xl font-display font-black">Templates Pages</h1><p class="text-white/70 font-semibold">Choisis une page → ensuite tu modifies.</p></div>
+        <button onclick="goToStep('product')" class="btn btn-ghost">← Retour</button>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${PAGE_PRESETS.map(p => `
+          <div class="glass-card rounded-3xl p-5 md:p-6">
+            <div class="rounded-3xl p-6 md:p-8 bg-gradient-to-b from-white/5 to-black/20 border border-white/10 flex justify-center">
+              <div class="phone-frame w-[320px] h-[620px]">${renderPagePreviewForPreset(p)}</div>
+            </div>
+            <div class="mt-5 flex items-start justify-between gap-3">
+              <div><div class="text-xl font-black tracking-tight">${escapeHtml(p.name)}</div><div class="text-sm text-white/60 font-semibold mt-1">Template • ${escapeHtml(p.template.toUpperCase())}</div></div>
+              <span class="badge">Pro</span>
+            </div>
+            <button onclick="applyPagePreset('${p.id}')" class="btn btn-ghost w-full mt-5 py-4 rounded-full">Personnaliser</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderPagePreviewForPreset(p){
+  const backup = clone(state.profile);
+  state.profile.template = p.template;
+  Object.assign(state.profile, p.profile || {});
+  const html = (PROFILE_TEMPLATES[state.profile.template] || PROFILE_TEMPLATES.business)(state.profile);
+  state.profile = backup;
+  return html;
+}
+
+function renderProfile(){
+  return `
+    <div class="h-full flex flex-col lg:flex-row">
+      <div class="flex-1 flex items-center justify-center p-8 relative">
+        <button onclick="goToStep('pageTemplates')" class="absolute top-6 left-6 flex items-center gap-2 text-white/70 hover:text-white font-black"><i data-lucide="arrow-left" class="w-4 h-4"></i> Templates</button>
+        <div class="phone-frame w-[320px] h-[620px]">${(PROFILE_TEMPLATES[state.profile.template] || PROFILE_TEMPLATES.business)(state.profile)}</div>
+      </div>
+      <div class="w-full lg:w-[520px] glass border-l border-white/10 p-6 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div><h2 class="text-2xl font-black">Editor Page</h2><p class="text-sm text-white/70 font-semibold">Pro • rapide • partageable.</p></div>
+          <span class="badge">${escapeHtml(state.profile.template.toUpperCase())}</span>
+        </div>
+        <div class="mt-6 space-y-4">
+          <div class="grid grid-cols-2 gap-3">${profileField('Nom', 'name')}${profileField('Bio', 'bio')}</div>
+          ${profileFieldFull('Avatar URL', 'avatar')}
+          <div class="grid grid-cols-2 gap-3">${profileField('Téléphone', 'phone')}${profileField('Email', 'email')}</div>
+          ${profileFieldFull('Website', 'website')}${profileFieldFull('WhatsApp', 'whatsapp')}${profileFieldFull('Instagram', 'instagram')}${profileFieldFull('LinkedIn', 'linkedin')}
+          <div class="grid grid-cols-2 gap-3">${profileField('CTA 1', 'ctaPrimary')}${profileField('CTA 2', 'ctaSecondary')}</div>
+          <div>
+            <label class="text-xs font-black text-white/60 uppercase">Template page</label>
+            <div class="grid grid-cols-3 gap-2 mt-2">
+              ${profileBtn('business','Business')}${profileBtn('creator','Creator')}${profileBtn('realestate','Estate')}
+              ${profileBtn('clinic','Clinic')}${profileBtn('portfolio','Portfolio')}${profileBtn('vip','VIP')}
+            </div>
+          </div>
+          <div class="mt-6 border-t border-white/10 pt-6 space-y-3">
+            <button onclick="addProfileToCart()" class="btn btn-primary w-full py-4">Ajouter cette page au panier</button>
+            <button onclick="goToStep('cart')" class="btn btn-ghost w-full py-4">Aller au panier (Checkout)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function profileField(label, key){
+  return `<div><label class="text-xs font-black text-white/60 uppercase">${escapeHtml(label)}</label><input type="text" value="${escapeHtml(state.profile[key])}" oninput="updateProfile('${key}', this.value)" class="mt-2 w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white font-semibold focus:border-white outline-none" /></div>`;
+}
+function profileFieldFull(label, key){
+  return `<div><label class="text-xs font-black text-white/60 uppercase">${escapeHtml(label)}</label><input type="text" value="${escapeHtml(state.profile[key])}" oninput="updateProfile('${key}', this.value)" class="mt-2 w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white font-semibold focus:border-white outline-none" /></div>`;
+}
+function profileBtn(key,label){
+  const active = state.profile.template === key;
+  return `<button onclick="setProfileTemplate('${key}')" class="p-3 border ${active?'border-white':'border-white/10'} rounded-xl bg-black/40 hover:bg-white/10 text-xs font-black">${label}</button>`;
+}
+function addProfileToCart(){ addToCart({ type:'profile', name:`Page Profil • ${state.profile.template}`, price: 0, meta: { physical:false, profile: clone(state.profile) } }); }
+
+function renderCart(){
+  const items = state.cart;
+  return `
+    <div class="max-w-5xl mx-auto p-6">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div><h1 class="text-3xl font-display font-black">Panier</h1><p class="text-white/70 font-semibold">Vérifie puis passe au paiement.</p></div>
+        <button onclick="goToStep('product')" class="btn btn-ghost">+ Ajouter</button>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 space-y-3">${items.length ? items.map((it, idx) => cartRow(it, idx)).join('') : emptyCart()}</div>
+        <div class="glass-card rounded-2xl p-5 h-fit">
+          <div class="font-black text-lg">Résumé</div>
+          <div class="mt-4 space-y-2 text-sm text-white/80 font-semibold">
+            <div class="flex justify-between"><span>Sous-total</span><span>${formatMoney(cartSubtotal())}</span></div>
+            <div class="flex justify-between"><span>Livraison</span><span>${requiresShipping()?formatMoney(shippingCost()):formatMoney(0)}</span></div>
+            <div class="pt-3 border-t border-white/10 flex justify-between font-black text-white"><span>Total</span><span>${formatMoney(totalCost())}</span></div>
+          </div>
+          <button onclick="goToStep('checkout')" ${items.length ? '' : 'disabled'} class="btn btn-primary mt-5 w-full disabled:opacity-40">Continuer → Checkout</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function emptyCart(){
+  return `<div class="glass-card rounded-2xl p-10 text-center"><i data-lucide="shopping-bag" class="w-10 h-10 mx-auto text-white/40"></i><div class="mt-3 font-black">Ton panier est vide</div><button onclick="goToStep('product')" class="btn btn-primary mt-5 px-6">Voir les produits</button></div>`;
+}
+function cartRow(it, idx){
+  const qty = it.qty || 1;
+  const physical = it.meta?.physical ? `<span class="badge">Livraison</span>` : `<span class="badge">Digital</span>`;
+  return `
+    <div class="glass-card rounded-2xl p-5">
+      <div class="flex items-start justify-between gap-3">
+        <div><div class="font-black">${escapeHtml(it.name)}</div><div class="text-xs text-white/60 font-semibold">${escapeHtml(it.type)}</div><div class="mt-2 flex items-center gap-2">${physical}<span class="badge">x${qty}</span></div></div>
+        <div class="text-right"><div class="font-black">${formatMoney(it.price * qty)}</div><button onclick="removeFromCart(${idx})" class="mt-2 text-xs text-red-300 hover:text-red-200 font-black">Retirer</button></div>
+      </div>
+    </div>`;
+}
+
+function renderCheckout(){
+  const needShip = requiresShipping();
+  const m = state.checkout.shipping.method;
+  return `
+    <div class="max-w-6xl mx-auto p-6">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div><h1 class="text-3xl font-display font-black">Checkout</h1><p class="text-white/70 font-semibold">Paiement + livraison.</p></div>
+        <button onclick="goToStep('cart')" class="btn btn-ghost">← Retour panier</button>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="font-black text-lg">Infos client</div>
+            <div class="grid md:grid-cols-2 gap-3 mt-4">${input('Nom complet','customer.fullName', state.checkout.customer.fullName)}${input('Téléphone','customer.phone', state.checkout.customer.phone)}${input('Email','customer.email', state.checkout.customer.email)}<div class="hidden md:block"></div></div>
+          </div>
+          ${needShip ? `
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between"><div class="font-black text-lg">Livraison</div><span class="badge">PHYSIQUE</span></div>
+            <div class="grid md:grid-cols-2 gap-3 mt-4">${input('Pays','shipping.country', state.checkout.shipping.country)}${input('Ville','shipping.city', state.checkout.shipping.city)}${input('Adresse 1','shipping.address1', state.checkout.shipping.address1)}${input('Adresse 2','shipping.address2', state.checkout.shipping.address2)}${input('ZIP','shipping.zip', state.checkout.shipping.zip)}</div>
+            <div class="mt-5"><div class="text-xs font-black text-white/60 uppercase mb-2">Méthode</div><div class="grid md:grid-cols-3 gap-2">${shipBtn('standard')}${shipBtn('express')}${shipBtn('pickup')}</div></div>
+          </div>` : `<div class="glass-card rounded-2xl p-5"><div class="flex items-center justify-between"><div class="font-black text-lg">Livraison</div><span class="badge">DIGITAL</span></div><p class="text-sm text-white/70 font-semibold mt-2">Aucune livraison requise.</p></div>`}
+          <div class="glass-card rounded-2xl p-5">
+            <div class="font-black text-lg">Paiement</div>
+            <div class="grid md:grid-cols-3 gap-2 mt-4">${payBtn('card','Carte')}${payBtn('cod','Livraison')}${payBtn('crypto','Crypto')}</div>
+            <div class="mt-4"><label class="text-xs font-black text-white/60 uppercase">Code promo</label><input type="text" value="${escapeHtml(state.checkout.payment.promo)}" oninput="updateCheckout('payment.promo', this.value)" class="mt-2 w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white font-semibold outline-none" /></div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 h-fit">
+          <div class="font-black text-lg">Résumé</div>
+          <div class="mt-4 space-y-2 text-sm text-white/80 font-semibold">
+            <div class="flex justify-between"><span>Sous-total</span><span>${formatMoney(cartSubtotal())}</span></div>
+            <div class="flex justify-between"><span>Livraison</span><span>${needShip ? `${escapeHtml(SHIPPING[m].label)} (${formatMoney(shippingCost())})` : formatMoney(0)}</span></div>
+            <div class="pt-3 border-t border-white/10 flex justify-between font-black text-white"><span>Total</span><span>${formatMoney(totalCost())}</span></div>
+          </div>
+          <button onclick="placeOrder()" class="btn btn-primary mt-5 w-full">Payer & Finaliser</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function input(label, path, value){
+  return `<div><label class="text-xs font-black text-white/60 uppercase">${escapeHtml(label)}</label><input type="text" value="${escapeHtml(value)}" oninput="updateCheckout('${path}', this.value)" class="mt-2 w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white font-semibold outline-none" /></div>`;
+}
+function shipBtn(key){ const s = SHIPPING[key]; const active = state.checkout.shipping.method === key; return `<button onclick="updateCheckout('shipping.method','${key}')" class="p-3 rounded-xl border ${active?'border-white':'border-white/10'} bg-black/40 hover:bg-white/10 text-left"><div class="font-black text-sm">${escapeHtml(s.label)}</div><div class="text-xs text-white/60 font-semibold">${formatMoney(s.price)}</div></button>`; }
+function payBtn(key, label){ const active = state.checkout.payment.method === key; return `<button onclick="updateCheckout('payment.method','${key}')" class="p-3 rounded-xl border ${active?'border-white':'border-white/10'} bg-black/40 hover:bg-white/10 text-left"><div class="font-black text-sm">${escapeHtml(label)}</div></button>`; }
+
+async function placeOrder(){
+  if(!state.checkout.customer.fullName || !state.checkout.customer.email){ toast("Ajoute au minimum : Nom complet + Email."); return; }
+  if(requiresShipping() && !state.checkout.shipping.address1){ toast("Ajoute l'adresse de livraison."); return; }
+  const order = { id: "APX-"+Math.random().toString(16).slice(2,10).toUpperCase(), totals:{total:totalCost()} };
+  state.lastOrder = order; state.step = 'success'; state.cart = []; render();
+}
+
+function renderSuccess(){
+  return `<div class="max-w-3xl mx-auto p-6"><div class="glass-card rounded-2xl p-10 text-center"><i data-lucide="check-circle" class="w-12 h-12 mx-auto text-emerald-400"></i><h1 class="mt-4 text-3xl font-display font-black">Confirmé ✅</h1><p class="mt-2 text-white/70">ID: ${state.lastOrder.id}</p><button onclick="goToStep('product')" class="btn btn-primary mt-6">Retour</button></div></div>`;
+}
+
+/* =========================
+   9) CANVAS LOGIC (DRAWING)
+========================= */
+function initCanvas(){
+  const canvas = document.getElementById('drawing-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  if(state.config.drawing){
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0);
+    img.src = state.config.drawing;
+  }
+
+  let painting = false;
+
+  function startPosition(e){ if(!state.isDrawingMode) return; painting = true; draw(e); }
+  function finishedPosition(){ if(!state.isDrawingMode) return; painting = false; ctx.beginPath(); state.config.drawing = canvas.toDataURL(); }
+
+  function draw(e){
+    if(!painting || !state.isDrawingMode) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = (e.clientX - rect.left) * scaleX;
+    const y = (e.clientY - rect.top) * scaleY;
+
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = state.config.drawingColor;
+
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  }
+
+  canvas.addEventListener('mousedown', startPosition);
+  canvas.addEventListener('mouseup', finishedPosition);
+  canvas.addEventListener('mousemove', draw);
+
+  canvas.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    const mouseEvent = new MouseEvent("mousedown", { clientX: touch.clientX, clientY: touch.clientY });
+    canvas.dispatchEvent(mouseEvent);
+  }, false);
+  canvas.addEventListener('touchend', () => { canvas.dispatchEvent(new MouseEvent("mouseup", {})); }, false);
+  canvas.addEventListener('touchmove', (e) => {
+    const touch = e.touches[0];
+    const mouseEvent = new MouseEvent("mousemove", { clientX: touch.clientX, clientY: touch.clientY });
+    canvas.dispatchEvent(mouseEvent);
+  }, false);
+}
+
+/* =========================
+   10) MAIN RENDER
+========================= */
+function render(){
+  const count = String(cartCount());
+  if ($('cart-count')) $('cart-count').textContent = count;
+  if ($('cart-count-2')) $('cart-count-2').textContent = count;
+
+  let html = '';
+  if(state.step === 'product') html = renderProduct();
+  else if(state.step === 'cardTemplates') html = renderCardTemplates();
+  else if(state.step === 'builder') html = renderBuilder();
+  else if(state.step === 'pageTemplates') html = renderPageTemplates();
+  else if(state.step === 'profile') html = renderProfile();
+  else if(state.step === 'cart') html = renderCart();
+  else if(state.step === 'checkout') html = renderCheckout();
+  else if(state.step === 'success') html = renderSuccess();
+  else html = renderProduct();
+
+  $('main-content').innerHTML = html;
+  try { lucide.createIcons(); } catch(e){}
+
+  if(state.step === 'builder') setTimeout(initCanvas, 100);
+}
+
+render();
+</script>
+</body>
+</html>

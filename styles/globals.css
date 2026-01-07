@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 800px at 30% 10%, rgba(120, 160, 255, 0.22), transparent 60%),
+    radial-gradient(900px 700px at 75% 25%, rgba(165, 120, 255, 0.20), transparent 55%),
+    radial-gradient(900px 700px at 50% 90%, rgba(60, 220, 255, 0.12), transparent 60%),
+    #05060A;
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "ss01" 1, "ss02" 1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
